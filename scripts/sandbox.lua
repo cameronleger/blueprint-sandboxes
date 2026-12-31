@@ -301,16 +301,6 @@ function Sandbox.GetSandboxChoiceFor(player, surface, position)
         return Sandbox.force
     end
 
-    if Factorissimo.IsFactory(surface) then
-        local outsideSurface = Factorissimo.GetOutsideSurfaceForFactory(
-            surface,
-            position
-        )
-        if outsideSurface then
-            return Sandbox.GetSandboxChoiceFor(player, outsideSurface)
-        end
-    end
-
     local outermost = ParentSurface.GetOutermost(surface, position)
     if outermost then
         return Sandbox.GetSandboxChoiceFor(player, outermost.surface, outermost.position)
