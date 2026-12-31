@@ -580,17 +580,12 @@ function Sandbox.Toggle(player_index)
     local player = game.players[player_index]
     local playerData = storage.players[player.index]
 
-    if Factorissimo.IsFactoryInsideSandbox(player.surface, player.position) then
-        player.create_local_flying_text({
-            text = {"messages.factorissimo-cannot-change-sandbox"},
-            position = player.position,
-        })
-        return
-    end
-
     if ParentSurface.IsInteriorInsideSandbox(player.surface, player.position) then
+        local message = Factorissimo.IsFactory(player.surface)
+                and "messages.factorissimo-cannot-change-sandbox"
+                or "messages.interior-cannot-change-sandbox"
         player.create_local_flying_text({
-            text = {"messages.interior-cannot-change-sandbox"},
+            text = {message},
             position = player.position,
         })
         return
