@@ -1,0 +1,47 @@
+-- Interior Surfaces from any Mod that declares their Parent Surface
+local ParentSurface = {}
+
+ParentSurface.functionName = "get_parent_surface"
+
+-- The Parent of a Surface, from the first Remote Interface that claims it
+---@param surface LuaSurface
+---@param position MapPosition
+---@return { surface: LuaSurface, position: MapPosition } | nil
+function ParentSurface.Get(surface, position)
+    for interfaceName, functions in pairs(remote.interfaces) do
+        if functions[ParentSurface.functionName] then
+            local parent = remote.call(interfaceName, ParentSurface.functionName, surface.index, position)
+            if type(parent) == "table"
+                    and type(parent.surface_index) == "number"
+                    and type(parent.position) == "table"
+                    and type(parent.position.x) == "number"
+                    and type(parent.position.y) == "number"
+            then
+                local parentSurface = game.get_surface(parent.surface_index)
+                if parentSurface then
+                    return { surface = parentSurface, position = parent.position }
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- Find the outermost Parent of a Surface, if it is an Interior at all
+---@param surface LuaSurface
+---@param position MapPosition
+---@return LuaSurface | nil
+function ParentSurface.GetOutermostSurface(surface, position)
+    local outermostSurface = nil
+    for _ = 1, 100 do -- its possible for an interior to contain itself.
+        local parent = ParentSurface.Get(surface, position)
+        if not parent then
+            return outermostSurface
+        end
+        outermostSurface = parent.surface
+        surface, position = parent.surface, parent.position
+    end
+    return nil
+end
+
+return ParentSurface
