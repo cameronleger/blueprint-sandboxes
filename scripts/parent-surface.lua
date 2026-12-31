@@ -3,11 +3,16 @@ local ParentSurface = {}
 
 ParentSurface.functionName = "get_parent_surface"
 
--- The Parent of a Surface, from the first Remote Interface that claims it
+-- The Parent of a Surface, from Factorissimo or the first Remote Interface that claims it
 ---@param surface LuaSurface
 ---@param position MapPosition
 ---@return { surface: LuaSurface, position: MapPosition } | nil
 function ParentSurface.Get(surface, position)
+    local factoryParent = Factorissimo.GetParent(surface, position)
+    if factoryParent then
+        return factoryParent
+    end
+
     for interfaceName, functions in pairs(remote.interfaces) do
         if functions[ParentSurface.functionName] then
             local parent = remote.call(interfaceName, ParentSurface.functionName, surface.index, position)
