@@ -38,7 +38,7 @@ function Factorissimo.GetFactory(surface, position)
     return remote.call(Factorissimo.name, "find_surrounding_factory", surface, position)
 end
 
--- A Factory's Outside Surface and Position, as a Parent of the Factory's Surface
+-- A Factory's Outside Surface and door Position, as the Parent of its Surface
 ---@param surface LuaSurface
 ---@param position MapPosition
 ---@return { surface: LuaSurface, position: MapPosition } | nil
