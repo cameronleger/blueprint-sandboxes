@@ -30,15 +30,15 @@ end
 -- Find the outermost Parent of a Surface, if it is an Interior at all
 ---@param surface LuaSurface
 ---@param position MapPosition
----@return LuaSurface | nil
-function ParentSurface.GetOutermostSurface(surface, position)
-    local outermostSurface = nil
-    for _ = 1, 100 do -- its possible for an interior to contain itself.
+---@return { surface: LuaSurface, position: MapPosition } | nil
+function ParentSurface.GetOutermost(surface, position)
+    local outermost = nil
+    for _ = 1, 100 do -- it's possible for an interior to contain itself.
         local parent = ParentSurface.Get(surface, position)
         if not parent then
-            return outermostSurface
+            return outermost
         end
-        outermostSurface = parent.surface
+        outermost = parent
         surface, position = parent.surface, parent.position
     end
     return nil

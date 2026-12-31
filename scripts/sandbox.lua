@@ -309,9 +309,9 @@ function Sandbox.GetSandboxChoiceFor(player, surface)
         end
     end
 
-    local outermostSurface = ParentSurface.GetOutermostSurface(surface, player.position)
-    if outermostSurface then
-        return Sandbox.GetSandboxChoiceFor(player, outermostSurface)
+    local outermost = ParentSurface.GetOutermost(surface, player.position)
+    if outermost then
+        return Sandbox.GetSandboxChoiceFor(player, outermost.surface)
     end
 
     return nil
