@@ -596,6 +596,14 @@ function Sandbox.Toggle(player_index)
         return
     end
 
+    if ParentSurface.IsInteriorInsideSandbox(player.surface, player.position) then
+        player.create_local_flying_text({
+            text = {"messages.interior-cannot-change-sandbox"},
+            position = player.position,
+        })
+        return
+    end
+
     if not Sandbox.IsEnabled(playerData.selectedSandbox) then
         playerData.selectedSandbox = Sandbox.player
     end

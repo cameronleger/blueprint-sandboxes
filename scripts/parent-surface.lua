@@ -44,4 +44,12 @@ function ParentSurface.GetOutermost(surface, position)
     return nil
 end
 
+-- Whether the Surface is an Interior inside of a Sandbox
+---@param surface LuaSurface
+---@param position MapPosition
+function ParentSurface.IsInteriorInsideSandbox(surface, position)
+    local outermost = ParentSurface.GetOutermost(surface, position)
+    return outermost ~= nil and Sandbox.IsSandbox(outermost.surface)
+end
+
 return ParentSurface
