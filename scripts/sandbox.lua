@@ -288,7 +288,9 @@ end
 -- Determine whether the Player is inside a known Sandbox
 ---@param player LuaPlayer
 ---@param surface LuaSurface
-function Sandbox.GetSandboxChoiceFor(player, surface)
+---@param position MapPosition | nil
+function Sandbox.GetSandboxChoiceFor(player, surface, position)
+    position = position or player.position
     local playerData = storage.players[player.index]
     if playerData.labName and surface.name == playerData.labName then
         return Sandbox.player
@@ -302,16 +304,16 @@ function Sandbox.GetSandboxChoiceFor(player, surface)
     if Factorissimo.IsFactory(surface) then
         local outsideSurface = Factorissimo.GetOutsideSurfaceForFactory(
             surface,
-            player.position
+            position
         )
         if outsideSurface then
             return Sandbox.GetSandboxChoiceFor(player, outsideSurface)
         end
     end
 
-    local outermost = ParentSurface.GetOutermost(surface, player.position)
+    local outermost = ParentSurface.GetOutermost(surface, position)
     if outermost then
-        return Sandbox.GetSandboxChoiceFor(player, outermost.surface)
+        return Sandbox.GetSandboxChoiceFor(player, outermost.surface, outermost.position)
     end
 
     return nil
