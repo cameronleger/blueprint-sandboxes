@@ -484,6 +484,7 @@ end
 ---@return boolean
 function Sandbox.CanEnter(player)
     if Isolation.IsNone() then return false end
+    if not Sandbox.IsSandbox(player.surface) then return false end
     if player.physical_controller_type ~= defines.controllers.character then return false end
     return Controllers.IsUsingRemoteView(player)
 end
