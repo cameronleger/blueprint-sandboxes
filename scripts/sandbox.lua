@@ -31,10 +31,12 @@ function Sandbox.IsSandbox(thingWithName)
     return Lab.IsLab(thingWithName)
 end
 
--- Whether something is any type of Sandbox
+-- Whether the Player is inside a Sandbox, or inside an Interior Surface within one
 ---@param player LuaPlayer
 function Sandbox.IsPlayerInsideSandbox(player)
+    local playerData = storage.players[player.index]
     return Sandbox.IsSandbox(player.surface)
+            or (playerData ~= nil and playerData.insideSandbox ~= nil)
 end
 
 -- Whether a Sandbox choice is allowed
