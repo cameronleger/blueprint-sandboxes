@@ -176,13 +176,18 @@ function ToggleGUI.Update(player)
         return
     end
 
-    ToggleGUI.FindByName(player, ToggleGUI.selectedSandboxDropdown).selected_index = Sandbox.GetSandboxChoiceFor(player, player.surface) or storage.players[player.index].selectedSandbox
+    local dropdown = ToggleGUI.FindByName(player, ToggleGUI.selectedSandboxDropdown)
+    dropdown.selected_index = Sandbox.GetSandboxChoiceFor(player, player.surface) or storage.players[player.index].selectedSandbox
 
     if Sandbox.IsPlayerInsideSandbox(player) then
         local playerData = storage.players[player.index]
 
         player.set_shortcut_toggled(ToggleGUI.toggleShortcut, true)
         player.gui.left[ToggleGUI.name].visible = true
+
+        local canToggle = not ParentSurface.IsInteriorInsideSandbox(player.surface, player.position)
+        dropdown.enabled = canToggle
+        dropdown.tooltip = { "gui-description." .. ToggleGUI.selectedSandboxDropdown .. (canToggle and "" or "-interior") }
 
         local resetButton = ToggleGUI.FindByName(player, ToggleGUI.resetButton)
         if game.is_multiplayer
