@@ -240,7 +240,7 @@ end
 function Sandbox.Transfer(player)
     local playerData = storage.players[player.index]
 
-    if not Sandbox.IsPlayerInsideSandbox(player) then
+    if not Sandbox.IsSandbox(player.surface) then
         log(player.name .. " was outside Sandbox, so cannot be transferred")
         return
     end
