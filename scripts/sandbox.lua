@@ -213,7 +213,9 @@ function Sandbox.Exit(player)
     end
 
     -- Remember where they left off
-    playerData.lastSandboxPositions[player.surface.name] = player.position
+    if Sandbox.IsSandbox(player.surface) then
+        playerData.lastSandboxPositions[player.surface.name] = player.position
+    end
 
     local preSandboxSurface = playerData.preSandboxSurfaceName and game.surfaces[playerData.preSandboxSurfaceName]
     if not Controllers.IsUsingRemoteView(player) and not preSandboxSurface then
