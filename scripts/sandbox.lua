@@ -492,7 +492,7 @@ end
 ---@param player LuaPlayer
 function Sandbox.SwapToGod(player)
     local playerData = storage.players[player.index]
-    if not Sandbox.IsPlayerInsideSandbox(player) then return end
+    if not Sandbox.IsSandbox(player.surface) then return end
 
     -- Remember where they left off
     local surface = player.surface
