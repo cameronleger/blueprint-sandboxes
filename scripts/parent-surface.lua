@@ -3,6 +3,9 @@ local ParentSurface = {}
 
 ParentSurface.functionName = "get_parent_surface"
 
+-- It's possible for an interior to contain itself; 101 matches the Factorissimo recursion this replaced
+ParentSurface.maxDepth = 101
+
 -- The Parent of a Surface, from Factorissimo or the first Remote Interface that claims it
 ---@param surface LuaSurface
 ---@param position MapPosition
@@ -38,15 +41,19 @@ end
 ---@return { surface: LuaSurface, position: MapPosition } | nil
 function ParentSurface.GetOutermost(surface, position)
     local outermost = nil
-    for _ = 1, 100 do -- it's possible for an interior to contain itself.
+    local depth = 0
+    while true do
         local parent = ParentSurface.Get(surface, position)
         if not parent then
             return outermost
         end
+        depth = depth + 1
+        if depth > ParentSurface.maxDepth then
+            return nil
+        end
         outermost = parent
         surface, position = parent.surface, parent.position
     end
-    return nil
 end
 
 -- Whether the Surface is an Interior inside of a Sandbox
