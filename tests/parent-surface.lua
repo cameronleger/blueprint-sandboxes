@@ -17,6 +17,10 @@ local function recorded()
   return storage.players[player.index].insideSandbox
 end
 
+local function element(name)
+  return ToggleGUI.FindByName(player, name)
+end
+
 before_all(function()
   player = game.players[1]
   originalIsolation = settings.global[Settings.isolationLevel].value
@@ -70,6 +74,17 @@ test("Is still inside the sandbox", function()
   assert.is.truthy(Sandbox.IsPlayerInsideSandbox(player))
 end)
 
+test("Greys out or hides the sandbox controls the interior refuses", function()
+  local dropdown = element(ToggleGUI.selectedSandboxDropdown)
+  local reset = element(ToggleGUI.resetButton)
+  assert.is.truthy(player.gui.left[ToggleGUI.name].visible)
+  assert.is.falsy(dropdown.enabled)
+  assert.are.same({ "gui-description." .. ToggleGUI.selectedSandboxDropdown .. "-interior" }, dropdown.tooltip)
+  assert.is.falsy(reset.enabled)
+  assert.are.same({ "gui-description." .. ToggleGUI.resetButton .. "-interior" }, reset.tooltip)
+  assert.is.falsy(element(ToggleGUI.surfacePropsButton).visible)
+end)
+
 test("Toggles while inside the interior", function()
   Sandbox.Toggle(player.index)
 end)
@@ -95,6 +110,16 @@ end)
 
 test("Returns to the sandbox surface", function()
   player.teleport({ 0, 0 }, lab)
+end)
+
+test("Restores the sandbox controls on the sandbox surface", function()
+  local dropdown = element(ToggleGUI.selectedSandboxDropdown)
+  local reset = element(ToggleGUI.resetButton)
+  assert.is.truthy(dropdown.enabled)
+  assert.are.same({ "gui-description." .. ToggleGUI.selectedSandboxDropdown }, dropdown.tooltip)
+  assert.is.truthy(reset.enabled)
+  assert.are.same({ "gui-description." .. ToggleGUI.resetButton }, reset.tooltip)
+  assert.is.truthy(element(ToggleGUI.surfacePropsButton).visible)
 end)
 
 test("Toggles out of the sandbox", function()
