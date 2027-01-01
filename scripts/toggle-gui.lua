@@ -189,6 +189,8 @@ function ToggleGUI.Update(player)
         dropdown.enabled = canToggle
         dropdown.tooltip = { "gui-description." .. ToggleGUI.selectedSandboxDropdown .. (canToggle and "" or "-interior") }
 
+        ToggleGUI.FindByName(player, ToggleGUI.surfacePropsButton).visible = Sandbox.IsSandboxSurface(player.surface)
+
         local resetButton = ToggleGUI.FindByName(player, ToggleGUI.resetButton)
         if not Sandbox.IsSandboxSurface(player.surface) then
             resetButton.enabled = false
