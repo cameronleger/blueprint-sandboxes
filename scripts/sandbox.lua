@@ -26,12 +26,15 @@ function Sandbox.IsSandboxForce(force)
     return string.sub(force.name, 1, pfxLength) == Sandbox.pfx
 end
 
--- Whether something is any type of Sandbox
-function Sandbox.IsSandboxSurface(thingWithName)
-    return Lab.IsLab(thingWithName)
+-- Whether the Surface is itself any type of Sandbox; an Interior Surface within one is not.
+-- For a Player, who may be in such an Interior, see Sandbox.IsPlayerInsideSandbox
+---@param surface LuaSurface
+function Sandbox.IsSandboxSurface(surface)
+    return Lab.IsLab(surface)
 end
 
--- Whether the Player is inside a Sandbox, or inside an Interior Surface within one
+-- Whether the Player is inside a Sandbox, or inside an Interior Surface within one.
+-- For only standing on a Sandbox itself, see Sandbox.IsSandboxSurface
 ---@param player LuaPlayer
 function Sandbox.IsPlayerInsideSandbox(player)
     local playerData = storage.players[player.index]
