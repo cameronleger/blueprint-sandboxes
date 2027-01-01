@@ -7,7 +7,10 @@ local interfaceName = "bpsb-test-interior"
 local player = nil
 local lab = nil
 local inside = nil
+local forceLab = nil
 local originalIsolation = nil
+local originalAdmin = nil
+local originalOnlyAdminsReset = nil
 
 -- surface index -> the answer the fake provider gives
 local parents = {}
@@ -24,6 +27,8 @@ end
 before_all(function()
   player = game.players[1]
   originalIsolation = settings.global[Settings.isolationLevel].value
+  originalAdmin = player.admin
+  originalOnlyAdminsReset = settings.global[Settings.onlyAdminsForceReset].value
   settings.global[Settings.isolationLevel] = { value = Isolation.full }
   storage.players[player.index].selectedSandbox = Sandbox.player
 
@@ -43,6 +48,8 @@ after_all(function()
     if surface.valid then game.delete_surface(surface) end
   end
   settings.global[Settings.isolationLevel] = { value = originalIsolation }
+  settings.global[Settings.onlyAdminsForceReset] = { value = originalOnlyAdminsReset }
+  player.admin = originalAdmin
 end)
 
 test("Leaves any sandbox an earlier suite left the player in", function()
@@ -178,4 +185,34 @@ test("Ignores malformed answers", function()
   assert.is_nil(ParentSurface.Get(loop, { x = 0, y = 0 }))
   parents[loop.index] = "nonsense"
   assert.is_nil(ParentSurface.Get(loop, { x = 0, y = 0 }))
+end)
+
+test("Enters the force sandbox as a non-admin, with resets limited to admins", function()
+  player.admin = false
+  settings.global[Settings.onlyAdminsForceReset] = { value = true }
+  storage.players[player.index].selectedSandbox = Sandbox.force
+  Sandbox.Toggle(player.index)
+end)
+
+test("Moves into an interior of the force sandbox", function()
+  assert.are_equal(Sandbox.force, recorded())
+  assert.is.falsy(element(ToggleGUI.resetButton).enabled)
+  forceLab = player.surface
+  parents[interior.index] = { surface_index = forceLab.index, position = { x = 0, y = 0 } }
+  player.teleport({ 0, 0 }, interior)
+end)
+
+test("Picks the personal sandbox from the dropdown, then returns to the force sandbox", function()
+  local dropdown = element(ToggleGUI.selectedSandboxDropdown)
+  dropdown.selected_index = Sandbox.player
+  ToggleGUI.OnGuiDropdown({ player_index = player.index, element = dropdown })
+  player.teleport({ 0, 0 }, forceLab)
+end)
+
+test("Still limits reset to admins on the force sandbox", function()
+  assert.are_equal(forceLab.name, player.surface.name)
+  assert.are_equal(Sandbox.force, recorded())
+  local reset = element(ToggleGUI.resetButton)
+  assert.is.falsy(reset.enabled)
+  assert.are.same({ "gui-description." .. ToggleGUI.resetButton .. "-only-admins" }, reset.tooltip)
 end)
