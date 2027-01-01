@@ -53,7 +53,7 @@ end)
 test("Is recorded as inside the sandbox", function()
   lab = player.surface
   inside = recorded()
-  assert.is.truthy(Sandbox.IsSandbox(lab))
+  assert.is.truthy(Sandbox.IsSandboxSurface(lab))
   assert.is.truthy(inside)
 end)
 
@@ -121,7 +121,7 @@ end)
 
 test("Has been exited from the sandbox and the interior", function()
   assert.is_nil(recorded())
-  assert.is.falsy(Sandbox.IsSandbox(player.surface))
+  assert.is.falsy(Sandbox.IsSandboxSurface(player.surface))
   assert.are_not_equal(interior.name, player.surface.name)
   settings.global[Settings.isolationLevel] = { value = Isolation.full }
 end)

@@ -93,7 +93,7 @@ script.on_configuration_changed(function(event)
         end
     end
     for _, surface in pairs(game.surfaces) do
-        if Sandbox.IsSandbox(surface) then
+        if Sandbox.IsSandboxSurface(surface) then
             Lab.ExcludeFromMods(surface)
         end
     end
@@ -142,7 +142,7 @@ script.on_event(defines.events.on_surface_created, function(event)
     local surface = game.surfaces[event.surface_index]
     RemoteView.HideSurfaceFromAllSandboxes(surface)
 
-    if not Sandbox.IsSandbox(surface) then
+    if not Sandbox.IsSandboxSurface(surface) then
         return
     end
     RemoteView.DetermineVisibilityForEveryone(surface)
@@ -152,7 +152,7 @@ end)
 
 script.on_event(defines.events.on_surface_cleared, function(event)
     local surface = game.surfaces[event.surface_index]
-    if not Sandbox.IsSandbox(surface) then
+    if not Sandbox.IsSandboxSurface(surface) then
         return
     end
     Lab.Equip(surface)

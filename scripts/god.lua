@@ -366,7 +366,7 @@ end
 ---@param createRequests number
 function God.QueueUnhandledEntitiesInOccupiedSandboxes(deleteRequests, upgradeRequests, createRequests)
     for _, player in pairs(game.players) do
-        if player.connected and Sandbox.IsSandbox(player.surface) then
+        if player.connected and Sandbox.IsSandboxSurface(player.surface) then
             God.QueueUnhandledEntities(player, deleteRequests, upgradeRequests, createRequests)
         end
     end

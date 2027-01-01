@@ -61,7 +61,7 @@ end
 ---@param position MapPosition
 function ParentSurface.IsInteriorInsideSandbox(surface, position)
     local outermost = ParentSurface.GetOutermost(surface, position)
-    return outermost ~= nil and Sandbox.IsSandbox(outermost.surface)
+    return outermost ~= nil and Sandbox.IsSandboxSurface(outermost.surface)
 end
 
 return ParentSurface

@@ -194,7 +194,7 @@ end
 ---@param event EventData.on_player_selected_area | EventData.on_player_alt_selected_area | EventData.on_player_reverse_selected_area | EventData.on_player_alt_reverse_selected_area
 function SelectionPlanner.OnAreaSelected(event)
     if not SelectionPlanner.IsSelectionPlanner(event.item) then return false end
-    if not Sandbox.IsSandbox(event.surface) then return false end
+    if not Sandbox.IsSandboxSurface(event.surface) then return false end
     local player = game.players[event.player_index]
     local alt = event.name == defines.events.on_player_alt_selected_area or event.name == defines.events.on_player_alt_reverse_selected_area
     local reverse = event.name == defines.events.on_player_reverse_selected_area or event.name == defines.events.on_player_alt_reverse_selected_area

@@ -37,7 +37,7 @@ end
 ---@return boolean
 local function DetermineVisibilityOfSandbox(surface, force)
     local shouldShow = not force.get_surface_hidden(surface)
-    if Sandbox.IsSandbox(surface) then
+    if Sandbox.IsSandboxSurface(surface) then
         shouldShow = false
         if Isolation.IsNone() then
             local surfaceData = storage.labSurfaces[surface.name]
@@ -108,7 +108,7 @@ function RemoteView.ChartAndGenerateOccupiedSandboxes()
     local charted = {}
     for _, player in pairs(game.players) do
         local hash = player.force.name .. player.surface.name
-        if Sandbox.IsSandbox(player.surface) and not charted[hash] then
+        if Sandbox.IsSandboxSurface(player.surface) and not charted[hash] then
             local chunkRadius = CalculateChunkRadiusFromZoom(player)
             player.surface.request_to_generate_chunks(player.position, chunkRadius)
             player.force.chart_all(player.surface)

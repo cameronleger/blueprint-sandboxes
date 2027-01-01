@@ -28,7 +28,7 @@ function Factorissimo.IsFactoryInsideSandbox(surface, position)
         return false
     end
 
-    return Sandbox.IsSandbox(outsideSurface)
+    return Sandbox.IsSandboxSurface(outsideSurface)
 end
 
 -- Find a Factory given a Surface and Position (if possible)

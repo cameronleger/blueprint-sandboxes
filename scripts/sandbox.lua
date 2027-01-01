@@ -27,7 +27,7 @@ function Sandbox.IsSandboxForce(force)
 end
 
 -- Whether something is any type of Sandbox
-function Sandbox.IsSandbox(thingWithName)
+function Sandbox.IsSandboxSurface(thingWithName)
     return Lab.IsLab(thingWithName)
 end
 
@@ -35,7 +35,7 @@ end
 ---@param player LuaPlayer
 function Sandbox.IsPlayerInsideSandbox(player)
     local playerData = storage.players[player.index]
-    return Sandbox.IsSandbox(player.surface)
+    return Sandbox.IsSandboxSurface(player.surface)
             or (playerData ~= nil and playerData.insideSandbox ~= nil)
 end
 
@@ -213,7 +213,7 @@ function Sandbox.Exit(player)
     end
 
     -- Remember where they left off
-    if Sandbox.IsSandbox(player.surface) then
+    if Sandbox.IsSandboxSurface(player.surface) then
         playerData.lastSandboxPositions[player.surface.name] = player.position
     end
 
@@ -240,7 +240,7 @@ end
 function Sandbox.Transfer(player)
     local playerData = storage.players[player.index]
 
-    if not Sandbox.IsSandbox(player.surface) then
+    if not Sandbox.IsSandboxSurface(player.surface) then
         log(player.name .. " was outside Sandbox, so cannot be transferred")
         return
     end
@@ -379,7 +379,7 @@ local function EnforceSandboxPermissions(player)
     elseif Isolation.IsNone() then
         local visibleNonSandboxSurfaces = 0
         for _, surface in pairs(game.surfaces) do
-            if not Sandbox.IsSandbox(surface) and not player.force.get_surface_hidden(surface) then
+            if not Sandbox.IsSandboxSurface(surface) and not player.force.get_surface_hidden(surface) then
                 visibleNonSandboxSurfaces = visibleNonSandboxSurfaces + 1
             end
         end
@@ -484,7 +484,7 @@ end
 ---@return boolean
 function Sandbox.CanEnter(player)
     if Isolation.IsNone() then return false end
-    if not Sandbox.IsSandbox(player.surface) then return false end
+    if not Sandbox.IsSandboxSurface(player.surface) then return false end
     if player.physical_controller_type ~= defines.controllers.character then return false end
     return Controllers.IsUsingRemoteView(player)
 end
@@ -493,7 +493,7 @@ end
 ---@param player LuaPlayer
 function Sandbox.SwapToGod(player)
     local playerData = storage.players[player.index]
-    if not Sandbox.IsSandbox(player.surface) then return end
+    if not Sandbox.IsSandboxSurface(player.surface) then return end
 
     -- Remember where they left off
     local surface = player.surface
