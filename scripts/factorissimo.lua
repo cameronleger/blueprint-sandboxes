@@ -28,7 +28,7 @@ function Factorissimo.IsFactoryInsideSandbox(surface, position)
         return false
     end
 
-    return Sandbox.IsSandbox(outsideSurface)
+    return Sandbox.IsSandboxSurface(outsideSurface)
 end
 
 -- Find a Factory given a Surface and Position (if possible)
@@ -36,6 +36,26 @@ end
 ---@param position MapPosition
 function Factorissimo.GetFactory(surface, position)
     return remote.call(Factorissimo.name, "find_surrounding_factory", surface, position)
+end
+
+-- A Factory's Outside Surface and door Position, as the Parent of its Surface
+---@param surface LuaSurface
+---@param position MapPosition
+---@return { surface: LuaSurface, position: MapPosition } | nil
+function Factorissimo.GetParent(surface, position)
+    if not Factorissimo.IsFactory(surface) then
+        return nil
+    end
+
+    local factory = Factorissimo.GetFactory(surface, position)
+    if not factory or not factory.outside_surface or not factory.outside_surface.valid then
+        return nil
+    end
+
+    return {
+        surface = factory.outside_surface,
+        position = { x = factory.outside_door_x, y = factory.outside_door_y },
+    }
 end
 
 -- Find a Factory's Outside Surface recursively

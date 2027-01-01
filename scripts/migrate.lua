@@ -448,7 +448,7 @@ function Migrate.v3_0_1()
             if not Sandbox.IsSandboxForce(force) then
                 for _, surface in pairs(game.surfaces) do
                     local shouldShow = true
-                    if Sandbox.IsSandbox(surface) then shouldShow = false end
+                    if Sandbox.IsSandboxSurface(surface) then shouldShow = false end
                     if shouldShow then force.set_surface_hidden(surface, false) end
                 end
             end

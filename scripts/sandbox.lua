@@ -26,15 +26,20 @@ function Sandbox.IsSandboxForce(force)
     return string.sub(force.name, 1, pfxLength) == Sandbox.pfx
 end
 
--- Whether something is any type of Sandbox
-function Sandbox.IsSandbox(thingWithName)
-    return Lab.IsLab(thingWithName)
+-- Whether the Surface is itself any type of Sandbox; an Interior Surface within one is not.
+-- For a Player, who may be in such an Interior, see Sandbox.IsPlayerInsideSandbox
+---@param surface LuaSurface
+function Sandbox.IsSandboxSurface(surface)
+    return Lab.IsLab(surface)
 end
 
--- Whether something is any type of Sandbox
+-- Whether the Player is inside a Sandbox, or inside an Interior Surface within one.
+-- For only standing on a Sandbox itself, see Sandbox.IsSandboxSurface
 ---@param player LuaPlayer
 function Sandbox.IsPlayerInsideSandbox(player)
-    return Sandbox.IsSandbox(player.surface)
+    local playerData = storage.players[player.index]
+    return Sandbox.IsSandboxSurface(player.surface)
+            or (playerData ~= nil and playerData.insideSandbox ~= nil)
 end
 
 -- Whether a Sandbox choice is allowed
@@ -211,7 +216,9 @@ function Sandbox.Exit(player)
     end
 
     -- Remember where they left off
-    playerData.lastSandboxPositions[player.surface.name] = player.position
+    if Sandbox.IsSandboxSurface(player.surface) then
+        playerData.lastSandboxPositions[player.surface.name] = player.position
+    end
 
     local preSandboxSurface = playerData.preSandboxSurfaceName and game.surfaces[playerData.preSandboxSurfaceName]
     if not Controllers.IsUsingRemoteView(player) and not preSandboxSurface then
@@ -236,7 +243,7 @@ end
 function Sandbox.Transfer(player)
     local playerData = storage.players[player.index]
 
-    if not Sandbox.IsPlayerInsideSandbox(player) then
+    if not Sandbox.IsSandboxSurface(player.surface) then
         log(player.name .. " was outside Sandbox, so cannot be transferred")
         return
     end
@@ -288,7 +295,9 @@ end
 -- Determine whether the Player is inside a known Sandbox
 ---@param player LuaPlayer
 ---@param surface LuaSurface
-function Sandbox.GetSandboxChoiceFor(player, surface)
+---@param position MapPosition | nil
+function Sandbox.GetSandboxChoiceFor(player, surface, position)
+    position = position or player.position
     local playerData = storage.players[player.index]
     if playerData.labName and surface.name == playerData.labName then
         return Sandbox.player
@@ -299,14 +308,9 @@ function Sandbox.GetSandboxChoiceFor(player, surface)
         return Sandbox.force
     end
 
-    if Factorissimo.IsFactory(surface) then
-        local outsideSurface = Factorissimo.GetOutsideSurfaceForFactory(
-            surface,
-            player.position
-        )
-        if outsideSurface then
-            return Sandbox.GetSandboxChoiceFor(player, outsideSurface)
-        end
+    local outermost = ParentSurface.GetOutermost(surface, position)
+    if outermost then
+        return Sandbox.GetSandboxChoiceFor(player, outermost.surface, outermost.position)
     end
 
     return nil
@@ -378,7 +382,7 @@ local function EnforceSandboxPermissions(player)
     elseif Isolation.IsNone() then
         local visibleNonSandboxSurfaces = 0
         for _, surface in pairs(game.surfaces) do
-            if not Sandbox.IsSandbox(surface) and not player.force.get_surface_hidden(surface) then
+            if not Sandbox.IsSandboxSurface(surface) and not player.force.get_surface_hidden(surface) then
                 visibleNonSandboxSurfaces = visibleNonSandboxSurfaces + 1
             end
         end
@@ -483,6 +487,7 @@ end
 ---@return boolean
 function Sandbox.CanEnter(player)
     if Isolation.IsNone() then return false end
+    if not Sandbox.IsSandboxSurface(player.surface) then return false end
     if player.physical_controller_type ~= defines.controllers.character then return false end
     return Controllers.IsUsingRemoteView(player)
 end
@@ -491,7 +496,7 @@ end
 ---@param player LuaPlayer
 function Sandbox.SwapToGod(player)
     local playerData = storage.players[player.index]
-    if not Sandbox.IsPlayerInsideSandbox(player) then return end
+    if not Sandbox.IsSandboxSurface(player.surface) then return end
 
     -- Remember where they left off
     local surface = player.surface
@@ -583,9 +588,12 @@ function Sandbox.Toggle(player_index)
     local player = game.players[player_index]
     local playerData = storage.players[player.index]
 
-    if Factorissimo.IsFactoryInsideSandbox(player.surface, player.position) then
+    if ParentSurface.IsInteriorInsideSandbox(player.surface, player.position) then
+        local message = Factorissimo.IsFactory(player.surface)
+                and "messages.factorissimo-cannot-change-sandbox"
+                or "messages.interior-cannot-change-sandbox"
         player.create_local_flying_text({
-            text = {"messages.factorissimo-cannot-change-sandbox"},
+            text = {message},
             position = player.position,
         })
         return

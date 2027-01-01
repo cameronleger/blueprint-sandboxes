@@ -41,7 +41,7 @@ function Isolation.OnLevelChanged(event)
 
         -- These operations depend on the new/old value
         for _, surface in pairs(game.surfaces) do
-            if Sandbox.IsSandbox(surface) then
+            if Sandbox.IsSandboxSurface(surface) then
                 local surfaceData = storage.labSurfaces[surface.name]
                 if surfaceData then
                     local sandboxForceName = surfaceData.sandboxForceName

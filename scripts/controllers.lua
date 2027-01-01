@@ -129,7 +129,7 @@ function Controllers.StoreRemoteView(player, playerData)
     if not Controllers.IsUsingRemoteView(player) then
         return false
     end
-    if Sandbox.IsSandbox(player.surface) then
+    if Sandbox.IsSandboxSurface(player.surface) then
         return false
     end
     playerData.preSandboxRemoteSurfaceName = player.surface.name
