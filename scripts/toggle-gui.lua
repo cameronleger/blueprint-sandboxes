@@ -190,7 +190,10 @@ function ToggleGUI.Update(player)
         dropdown.tooltip = { "gui-description." .. ToggleGUI.selectedSandboxDropdown .. (canToggle and "" or "-interior") }
 
         local resetButton = ToggleGUI.FindByName(player, ToggleGUI.resetButton)
-        if game.is_multiplayer
+        if not Sandbox.IsSandboxSurface(player.surface) then
+            resetButton.enabled = false
+            resetButton.tooltip = { "gui-description." .. ToggleGUI.resetButton .. "-interior" }
+        elseif game.is_multiplayer
                 and not player.admin
                 and playerData.insideSandbox ~= Sandbox.player
                 and settings.global[Settings.onlyAdminsForceReset].value
