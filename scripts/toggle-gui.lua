@@ -187,7 +187,7 @@ function ToggleGUI.Update(player)
         local resetButton = ToggleGUI.FindByName(player, ToggleGUI.resetButton)
         if game.is_multiplayer
                 and not player.admin
-                and playerData.selectedSandbox ~= Sandbox.player
+                and playerData.insideSandbox ~= Sandbox.player
                 and settings.global[Settings.onlyAdminsForceReset].value
         then
             resetButton.enabled = false
