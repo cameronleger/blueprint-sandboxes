@@ -234,5 +234,7 @@ if script.active_mods["factorio-test"] then
         -- "tests/existing-game",
 
         "tests/god-building",
+
+        "tests/parent-surface",
     })
 end
